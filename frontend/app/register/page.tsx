@@ -1,121 +1,157 @@
 'use client'
 
-import { useState } from 'react'
+import * as React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
 import { Eye, EyeOff } from 'lucide-react'
+import { AuthLayout } from '@/components/auth-layout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { authApi } from '@/lib/api'
+import { apiErrorMessage, authApi } from '@/lib/api'
+import { cn } from '@/lib/utils'
 
 export default function RegisterPage() {
   const router = useRouter()
-  const [email, setEmail] = useState('')
-  const [fullName, setFullName] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [email, setEmail] = React.useState('')
+  const [fullName, setFullName] = React.useState('')
+  const [password, setPassword] = React.useState('')
+  const [showPassword, setShowPassword] = React.useState(false)
+  const [error, setError] = React.useState('')
+  const [loading, setLoading] = React.useState(false)
+
+  React.useEffect(() => {
+    if (localStorage.getItem('token')) router.replace('/dashboard')
+  }, [router])
+
+  const passwordScore = React.useMemo(() => {
+    let score = 0
+    if (password.length >= 8) score++
+    if (password.length >= 12) score++
+    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++
+    if (/\d/.test(password)) score++
+    if (/[^A-Za-z0-9]/.test(password)) score++
+    return score
+  }, [password])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
     setError('')
+    if (password.length < 8) {
+      setError('Use at least 8 characters for your password.')
+      return
+    }
+    setLoading(true)
     try {
-      await authApi.register({ email, password, full_name: fullName })
-      const loginRes = await authApi.login(email, password)
+      await authApi.register({ email: email.trim(), password, full_name: fullName.trim() || undefined })
+      const loginRes = await authApi.login(email.trim(), password)
       localStorage.setItem('token', loginRes.data.access_token)
       router.push('/dashboard')
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Registration failed')
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Registration failed. Please try again.'))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-hero px-4">
-      <div className="absolute inset-0 bg-hero-overlay" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-red-900/20 via-transparent to-transparent" />
-
-      <motion.div
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-red-500/20 bg-black/70 p-8 shadow-[0_0_60px_rgba(220,38,38,0.25)] backdrop-blur-xl"
-      >
-        <div className="mb-6 flex flex-col items-center">
-          <img
-            src="/logo.png"
-            alt="cloneX"
-            className="h-16 w-auto object-contain drop-shadow-[0_0_20px_rgba(220,38,38,0.6)]"
-          />
-          <h1 className="mt-4 text-center text-2xl font-black tracking-wide text-white">
-            Join <span className="text-red-500">cloneX</span>
-          </h1>
-          <p className="mt-2 text-center text-sm text-white/50">Start extracting authorized websites</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-          <div>
-            <Label htmlFor="name" className="text-white/80">Full name</Label>
-            <Input
-              id="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="mt-1.5 border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-red-500"
-            />
-          </div>
-          <div>
-            <Label htmlFor="email" className="text-white/80">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="mt-1.5 border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-red-500"
-            />
-          </div>
-          <div>
-            <Label htmlFor="password" className="text-white/80">Password</Label>
-            <div className="relative mt-1.5">
-              <Input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-red-500"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          <Button
-            type="submit"
-            className="w-full bg-red-600 hover:bg-red-700 text-white shadow-[0_0_20px_rgba(220,38,38,0.35)]"
-            isLoading={loading}
-          >
-            Create account
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-white/50">
+    <AuthLayout
+      title="Create your account"
+      subtitle="Start extracting templates from websites you manage."
+      footer={
+        <>
           Already have an account?{' '}
-          <Link href="/login" className="font-semibold text-red-400 hover:text-red-300 transition-colors">
+          <Link href="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
             Sign in
           </Link>
-        </p>
-      </motion.div>
-    </div>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <Label htmlFor="name">Full name</Label>
+          <Input
+            id="name"
+            autoComplete="name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="mt-1.5"
+            placeholder="Your name"
+          />
+        </div>
+        <div>
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="mt-1.5"
+            placeholder="you@example.com"
+          />
+        </div>
+        <div>
+          <Label htmlFor="password">Password</Label>
+          <div className="relative mt-1.5">
+            <Input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+              aria-describedby="password-hint"
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          <div id="password-hint" className="mt-2">
+            <div className="flex gap-1" aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    'h-1 flex-1 rounded-full transition-colors',
+                    password && i < passwordScore
+                      ? passwordScore <= 2
+                        ? 'bg-red-500'
+                        : passwordScore === 3
+                          ? 'bg-amber-500'
+                          : 'bg-emerald-500'
+                      : 'bg-slate-200',
+                  )}
+                />
+              ))}
+            </div>
+            <p className="mt-1.5 text-xs text-slate-400">
+              At least 8 characters. Mixing cases, numbers and symbols makes it stronger.
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" variant="accent" className="w-full" isLoading={loading}>
+          Create account
+        </Button>
+      </form>
+      <p className="mt-4 text-center text-xs leading-relaxed text-slate-400">
+        By creating an account you agree to only clone websites you own or have permission to clone.
+      </p>
+    </AuthLayout>
   )
 }
