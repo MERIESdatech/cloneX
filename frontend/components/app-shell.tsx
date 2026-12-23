@@ -84,17 +84,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50" role="status" aria-label="Loading workspace">
+      <div className="flex min-h-screen items-center justify-center bg-white/[0.03]" role="status" aria-label="Loading workspace">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-600" />
-          <p className="text-sm text-slate-500">Loading your workspace…</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/10 border-t-blue-600" />
+          <p className="text-sm text-slate-400">Loading your workspace…</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="dot-grid flex min-h-screen bg-white/[0.03]">
       <Sidebar unreadNotifications={unread} />
 
       {mobileNavOpen && (
@@ -104,11 +104,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileNavOpen(false)}
             aria-hidden="true"
           />
-          <div className="absolute inset-y-0 left-0 w-72 bg-white shadow-popover animate-fade-in">
+          <div className="absolute inset-y-0 left-0 w-72 bg-slate-900 shadow-popover animate-fade-in">
             <button
               type="button"
               onClick={() => setMobileNavOpen(false)}
-              className="absolute right-3 top-3 z-10 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="absolute right-3 top-3 z-10 rounded-md p-1.5 text-slate-400 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               aria-label="Close navigation menu"
             >
               <X className="h-5 w-5" />
@@ -127,7 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           {children}
         </main>
-        <footer className="px-4 pb-6 text-center text-xs text-slate-400 sm:px-6 lg:px-8">
+        <footer className="px-4 pb-6 text-center text-xs text-slate-500 sm:px-6 lg:px-8">
           cloneX · Extract templates only from websites you own or are authorized to clone.
         </footer>
       </div>

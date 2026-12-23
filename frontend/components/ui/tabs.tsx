@@ -30,7 +30,7 @@ function TabsList({ className, children }: { className?: string; children: React
   return (
     <div
       role="tablist"
-      className={cn('inline-flex h-10 items-center justify-center rounded-lg bg-slate-100 p-1', className)}
+      className={cn('inline-flex h-10 items-center justify-center rounded-lg bg-white/[0.06] p-1', className)}
     >
       {children}
     </div>
@@ -48,8 +48,8 @@ function TabsTrigger({ value, children, className }: { value: string; children: 
       aria-selected={active}
       onClick={() => ctx.onChange(value)}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
-        active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+        active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-400 hover:text-white',
         className,
       )}
     >

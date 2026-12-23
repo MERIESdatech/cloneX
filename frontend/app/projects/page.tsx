@@ -134,7 +134,7 @@ export default function ProjectsPage() {
         <Button
           variant="ghost"
           size="sm"
-          className="gap-1.5 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700"
+          className="gap-1.5 text-blue-400 hover:bg-blue-500/10 hover:text-blue-300"
           onClick={() => rerun(project)}
           isLoading={rerunningId === project.id}
         >
@@ -144,7 +144,7 @@ export default function ProjectsPage() {
       <Button
         variant="ghost"
         size="icon"
-        className="ml-auto h-8 w-8 text-slate-400 hover:bg-red-50 hover:text-red-600"
+        className="ml-auto h-8 w-8 text-slate-500 hover:bg-red-500/10 hover:text-red-400"
         onClick={() => setDeleteTarget(project)}
         aria-label={`Delete ${project.name}`}
       >
@@ -157,8 +157,8 @@ export default function ProjectsPage() {
     <AppShell>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Projects</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Projects</h1>
+          <p className="mt-1 text-sm text-slate-400">
             {loading ? 'Loading…' : `${visible.length} of ${projects.length} project${projects.length === 1 ? '' : 's'}`}
           </p>
         </div>
@@ -169,7 +169,7 @@ export default function ProjectsPage() {
 
       <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -181,7 +181,7 @@ export default function ProjectsPage() {
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-500 hover:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
@@ -254,22 +254,22 @@ export default function ProjectsPage() {
             <Card key={project.id} className="flex flex-col transition-shadow hover:shadow-popover">
               <CardContent className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/[0.06] text-slate-400">
                     <Globe className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <StatusBadge status={project.status} />
                 </div>
-                <Link href={`/projects/${project.id}`} className="group mt-4 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded">
-                  <h2 className="truncate text-base font-semibold text-slate-900 group-hover:text-indigo-600">{project.name}</h2>
-                  <p className="truncate text-sm text-slate-400">{domainOf(project.source_url)}</p>
+                <Link href={`/projects/${project.id}`} className="group mt-4 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+                  <h2 className="truncate text-base font-semibold text-white group-hover:text-blue-400">{project.name}</h2>
+                  <p className="truncate text-sm text-slate-500">{domainOf(project.source_url)}</p>
                 </Link>
-                <p className="mt-3 text-xs text-slate-400">
+                <p className="mt-3 text-xs text-slate-500">
                   Created {timeAgo(project.created_at)}
                   {typeof project.stats?.pages === 'number' && <> · {project.stats.pages} pages</>}
                   {typeof project.stats?.assets === 'number' && <> · {project.stats.assets} assets</>}
                 </p>
                 <div className="mt-auto pt-4">
-                  <div className="border-t border-slate-100 pt-4">
+                  <div className="border-t border-white/10 pt-4">
                     {renderActions(project)}
                   </div>
                 </div>
@@ -279,17 +279,17 @@ export default function ProjectsPage() {
         </div>
       ) : (
         <Card className="mt-6">
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-white/10">
             {visible.map((project) => (
               <li key={project.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-slate-400">
                   <Globe className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/projects/${project.id}`} className="block truncate font-medium text-slate-900 hover:text-indigo-600">
+                  <Link href={`/projects/${project.id}`} className="block truncate font-medium text-white hover:text-blue-400">
                     {project.name}
                   </Link>
-                  <p className="truncate text-sm text-slate-400">
+                  <p className="truncate text-sm text-slate-500">
                     {domainOf(project.source_url)} · {timeAgo(project.created_at)}
                   </p>
                 </div>

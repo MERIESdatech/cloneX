@@ -72,14 +72,14 @@ export default function HistoryPage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">History</h1>
-      <p className="mt-1 text-sm text-slate-500">
+      <h1 className="text-2xl font-semibold tracking-tight text-white">History</h1>
+      <p className="mt-1 text-sm text-slate-400">
         Every crawl job across your projects — {summary.total} total · {summary.completed} completed · {summary.failed} failed · {summary.pages} pages crawled.
       </p>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by project or domain…" className="pl-9" aria-label="Search history" />
         </div>
         <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status" className="sm:w-48">
@@ -119,28 +119,28 @@ export default function HistoryPage() {
         </Card>
       ) : (
         <Card className="mt-6">
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-white/10">
             {visible.map((job) => {
               const project = projectById.get(job.project_id)
               return (
                 <li key={job.id}>
                   <Link
                     href={`/projects/${job.project_id}`}
-                    className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+                    className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-900 group-hover:text-indigo-600">
+                      <p className="truncate text-sm font-medium text-white group-hover:text-blue-400">
                         {project?.name || 'Project'}
                       </p>
-                      <p className="truncate text-xs text-slate-400">
+                      <p className="truncate text-xs text-slate-500">
                         {project ? domainOf(project.source_url) + ' · ' : ''}{formatDate(job.created_at)}
                       </p>
                     </div>
-                    <span className="hidden shrink-0 text-sm tabular-nums text-slate-500 sm:block">
+                    <span className="hidden shrink-0 text-sm tabular-nums text-slate-400 sm:block">
                       {job.crawled_pages} pages · {job.downloaded_assets} assets
                     </span>
                     {(job.errors?.length ?? 0) > 0 && (
-                      <span className="hidden shrink-0 items-center gap-1 text-xs font-medium text-red-600 sm:inline-flex">
+                      <span className="hidden shrink-0 items-center gap-1 text-xs font-medium text-red-400 sm:inline-flex">
                         <TriangleAlert className="h-3.5 w-3.5" /> {job.errors.length}
                       </span>
                     )}

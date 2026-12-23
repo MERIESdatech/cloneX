@@ -30,9 +30,9 @@ export function useToast() {
 }
 
 const icons: Record<ToastKind, React.ReactNode> = {
-  success: <CircleCheck className="h-5 w-5 text-emerald-600" />,
-  error: <CircleAlert className="h-5 w-5 text-red-600" />,
-  info: <Info className="h-5 w-5 text-indigo-600" />,
+  success: <CircleCheck className="h-5 w-5 text-emerald-400" />,
+  error: <CircleAlert className="h-5 w-5 text-red-400" />,
+  info: <Info className="h-5 w-5 text-blue-400" />,
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -71,22 +71,22 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-popover animate-toast-in"
+            className="pointer-events-auto flex items-start gap-3 rounded-xl border border-white/10 bg-slate-900 p-4 shadow-popover animate-toast-in"
             role="status"
           >
             <span className="mt-0.5 shrink-0">{icons[toast.kind]}</span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-slate-900">{toast.title}</p>
+              <p className="text-sm font-medium text-white">{toast.title}</p>
               {toast.description && (
-                <p className="mt-0.5 break-words text-sm text-slate-500">{toast.description}</p>
+                <p className="mt-0.5 break-words text-sm text-slate-400">{toast.description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
               className={cn(
-                'shrink-0 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                'shrink-0 rounded-md p-1 text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-400',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
               )}
               aria-label="Dismiss notification"
             >

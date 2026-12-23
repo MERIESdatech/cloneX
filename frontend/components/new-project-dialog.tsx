@@ -181,7 +181,7 @@ export function NewProjectDialog({ open, onOpenChange, initialUrl = '', onCreate
               autoComplete="off"
             />
             {urlError && (
-              <p id="np-url-error" className="mt-1.5 text-xs text-red-600" role="alert">
+              <p id="np-url-error" className="mt-1.5 text-xs text-red-400" role="alert">
                 {urlError}
               </p>
             )}
@@ -198,17 +198,17 @@ export function NewProjectDialog({ open, onOpenChange, initialUrl = '', onCreate
                   aria-checked={presetId === p.id}
                   onClick={() => setPresetId(p.id)}
                   className={cn(
-                    'rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                    'rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
                     presetId === p.id
-                      ? 'border-indigo-600 bg-indigo-50'
-                      : 'border-slate-300 bg-white hover:border-slate-400',
+                      ? 'border-blue-500 bg-blue-500/10'
+                      : 'border-white/15 bg-slate-900 hover:border-slate-400',
                   )}
                 >
-                  <span className={cn('block text-sm font-medium', presetId === p.id ? 'text-indigo-900' : 'text-slate-900')}>
+                  <span className={cn('block text-sm font-medium', presetId === p.id ? 'text-blue-200' : 'text-white')}>
                     {p.label}
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500">{p.description}</span>
-                  <span className="mt-1 block text-[11px] text-slate-400">
+                  <span className="mt-0.5 block text-xs text-slate-400">{p.description}</span>
+                  <span className="mt-1 block text-[11px] text-slate-500">
                     depth {p.max_depth} · ≤{p.max_pages} pages
                   </span>
                 </button>
@@ -216,10 +216,10 @@ export function NewProjectDialog({ open, onOpenChange, initialUrl = '', onCreate
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3">
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-3">
             <div>
               <Label htmlFor="np-robots">Respect robots.txt</Label>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-400">
                 Recommended. Skips URLs disallowed by the site owner.
               </p>
             </div>
@@ -237,14 +237,14 @@ export function NewProjectDialog({ open, onOpenChange, initialUrl = '', onCreate
             </div>
           </div>
 
-          <details className="group rounded-lg border border-slate-200">
-            <summary className="cursor-pointer list-none px-3.5 py-3 text-sm font-medium text-slate-700 marker:hidden [&::-webkit-details-marker]:hidden">
-              Branding placeholders <span className="font-normal text-slate-400">(optional)</span>
+          <details className="group rounded-lg border border-white/10">
+            <summary className="cursor-pointer list-none px-3.5 py-3 text-sm font-medium text-slate-300 marker:hidden [&::-webkit-details-marker]:hidden">
+              Branding placeholders <span className="font-normal text-slate-500">(optional)</span>
             </summary>
-            <div className="space-y-3 border-t border-slate-100 px-3.5 py-3">
-              <p className="text-xs leading-relaxed text-slate-500">
+            <div className="space-y-3 border-t border-white/10 px-3.5 py-3">
+              <p className="text-xs leading-relaxed text-slate-400">
                 Values you enter replace the generic placeholders in the export. Leave blank to keep
-                {' '}<code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">{'{{COMPANY_NAME}}'}</code> markers you can fill in later.
+                {' '}<code className="rounded bg-white/[0.06] px-1 py-0.5 font-mono text-[11px]">{'{{COMPANY_NAME}}'}</code> markers you can fill in later.
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
@@ -267,12 +267,12 @@ export function NewProjectDialog({ open, onOpenChange, initialUrl = '', onCreate
             </div>
           </details>
 
-          <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-600">
+          <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-400">
             <input
               type="checkbox"
               checked={authorized}
               onChange={(e) => setAuthorized(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-indigo-600"
+              className="mt-0.5 h-4 w-4 rounded border-white/15 accent-blue-600"
               required
             />
             <span>

@@ -21,12 +21,17 @@ export function AuthLayout({
   footer: React.ReactNode
 }) {
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between bg-slate-900 p-10 lg:flex">
-        <Link href="/" className="inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+    <div className="grid min-h-screen bg-[#05070c] lg:grid-cols-2">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#04060d] p-10 lg:flex">
+        <div className="dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[560px] -translate-x-1/2 rounded-full bg-blue-600/25 blur-3xl"
+          aria-hidden="true"
+        />
+        <Link href="/" className="relative z-10 inline-flex w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
           <Logo dark />
         </Link>
-        <div className="max-w-md">
+        <div className="relative z-10 max-w-md">
           <h2 className="text-3xl font-semibold leading-snug tracking-tight text-white">
             Extract templates from sites you have the right to work on.
           </h2>
@@ -39,26 +44,26 @@ export function AuthLayout({
             ))}
           </ul>
         </div>
-        <p className="text-xs leading-relaxed text-slate-500">
+        <p className="relative z-10 text-xs leading-relaxed text-slate-500">
           cloneX is built for authorized redesign, migration and maintenance work.
         </p>
       </aside>
 
       <main className="flex flex-col px-4 py-6 sm:px-10">
         <div className="lg:hidden">
-          <Link href="/" aria-label="cloneX home" className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <Link href="/" aria-label="cloneX home" className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
             <Logo />
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-sm">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-            <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
+            <p className="mt-1.5 text-sm text-slate-400">{subtitle}</p>
             <div className="mt-7">{children}</div>
-            <div className="mt-6 text-center text-sm text-slate-500">{footer}</div>
+            <div className="mt-6 text-center text-sm text-slate-400">{footer}</div>
           </div>
         </div>
-        <p className="text-center text-xs text-slate-400 lg:text-left">
+        <p className="text-center text-xs text-slate-500 lg:text-left">
           Protected workspace — exports contain no credentials.
         </p>
       </main>

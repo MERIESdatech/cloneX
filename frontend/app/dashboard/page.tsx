@@ -119,10 +119,10 @@ export default function DashboardPage() {
     <AppShell>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
             {greeting}{firstName ? `, ${firstName}` : ''}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-400">
             Here is what is happening across your clone projects.
           </p>
         </div>
@@ -134,10 +134,10 @@ export default function DashboardPage() {
       <Card className="mt-6">
         <CardContent className="p-5 sm:p-6">
           <form onSubmit={openQuickClone} noValidate>
-            <label htmlFor="quick-url" className="text-sm font-medium text-slate-900">
+            <label htmlFor="quick-url" className="text-sm font-medium text-white">
               Clone a website you own or administer
             </label>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-400">
               Paste a URL to start — you will confirm crawl options before anything runs.
             </p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -157,7 +157,7 @@ export default function DashboardPage() {
               </Button>
             </div>
             {quickError && (
-              <p id="quick-url-error" role="alert" className="mt-2 text-xs text-red-600">{quickError}</p>
+              <p id="quick-url-error" role="alert" className="mt-2 text-xs text-red-400">{quickError}</p>
             )}
           </form>
         </CardContent>
@@ -196,7 +196,7 @@ export default function DashboardPage() {
                   <CardDescription>Your latest clone projects, newest first.</CardDescription>
                 </div>
                 {projects.length > 0 && (
-                  <Link href="/projects" className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                  <Link href="/projects" className="inline-flex items-center gap-1 text-sm font-medium text-blue-400 hover:text-blue-300">
                     View all <ArrowRight className="h-4 w-4" />
                   </Link>
                 )}
@@ -213,19 +213,19 @@ export default function DashboardPage() {
                     </Button>
                   </EmptyState>
                 ) : (
-                  <ul className="divide-y divide-slate-100">
+                  <ul className="divide-y divide-white/10">
                     {projects.slice(0, 5).map((project) => (
                       <li key={project.id}>
                         <Link
                           href={`/projects/${project.id}`}
-                          className="group flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                          className="group flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                         >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-slate-400 group-hover:bg-blue-500/10 group-hover:text-blue-400">
                             <Globe className="h-5 w-5" aria-hidden="true" />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-medium text-slate-900">{project.name}</span>
-                            <span className="block truncate text-xs text-slate-400">
+                            <span className="block truncate text-sm font-medium text-white">{project.name}</span>
+                            <span className="block truncate text-xs text-slate-500">
                               {domainOf(project.source_url)} · {timeAgo(project.created_at)}
                             </span>
                           </span>
@@ -247,19 +247,19 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                   {activeJobs.length === 0 ? (
-                    <p className="py-4 text-center text-sm text-slate-400">No crawls are running.</p>
+                    <p className="py-4 text-center text-sm text-slate-500">No crawls are running.</p>
                   ) : (
                     <div className="space-y-5">
                       {activeJobs.slice(0, 5).map((job) => (
                         <div key={job.id} className="space-y-2">
                           <div className="flex items-center justify-between text-sm">
-                            <Link href={`/projects/${job.project_id}`} className="truncate font-medium text-slate-900 hover:text-indigo-600">
+                            <Link href={`/projects/${job.project_id}`} className="truncate font-medium text-white hover:text-blue-400">
                               {projectNameById.get(job.project_id) || 'Project'}
                             </Link>
-                            <span className="shrink-0 tabular-nums text-slate-500">{job.progress}%</span>
+                            <span className="shrink-0 tabular-nums text-slate-400">{job.progress}%</span>
                           </div>
                           <Progress value={job.progress} />
-                          <p className="text-xs tabular-nums text-slate-400">
+                          <p className="text-xs tabular-nums text-slate-500">
                             {job.crawled_pages} / {job.total_pages || '—'} pages · {job.downloaded_assets} assets
                           </p>
                         </div>
@@ -280,11 +280,11 @@ export default function DashboardPage() {
                       {checklist.map((step) => (
                         <li key={step.label} className="flex items-start gap-2.5 text-sm">
                           {step.done ? (
-                            <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                            <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
                           ) : (
                             <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />
                           )}
-                          <span className={step.done ? 'text-slate-400 line-through' : 'text-slate-700'}>{step.label}</span>
+                          <span className={step.done ? 'text-slate-500 line-through' : 'text-slate-300'}>{step.label}</span>
                         </li>
                       ))}
                     </ul>
@@ -301,14 +301,14 @@ export default function DashboardPage() {
                       {failedRecent.map((job) => (
                         <li key={job.id} className="flex items-center gap-2.5 text-sm">
                           <TriangleAlert className="h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
-                          <Link href={`/projects/${job.project_id}`} className="truncate text-slate-700 hover:text-indigo-600">
+                          <Link href={`/projects/${job.project_id}`} className="truncate text-slate-300 hover:text-blue-400">
                             {projectNameById.get(job.project_id) || 'Project'}
                           </Link>
-                          <span className="ml-auto shrink-0 text-xs text-slate-400">{timeAgo(job.created_at)}</span>
+                          <span className="ml-auto shrink-0 text-xs text-slate-500">{timeAgo(job.created_at)}</span>
                         </li>
                       ))}
                     </ul>
-                    <Link href="/logs" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                    <Link href="/logs" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-400 hover:text-blue-300">
                       View error logs <ArrowRight className="h-4 w-4" />
                     </Link>
                   </CardContent>

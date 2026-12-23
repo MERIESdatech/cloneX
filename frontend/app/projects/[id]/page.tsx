@@ -56,22 +56,22 @@ function PreviewFrame({
 }) {
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-        <span className="text-sm font-medium text-slate-900">{title}</span>
-        <span className="min-w-0 flex-1 truncate text-xs text-slate-400">{urlLabel}</span>
+      <div className="flex items-center gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
+        <span className="text-sm font-medium text-white">{title}</span>
+        <span className="min-w-0 flex-1 truncate text-xs text-slate-500">{urlLabel}</span>
         <a
           href={src}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-500"
+          className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300"
         >
           Open <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
-      <div className="flex justify-center bg-slate-100 p-3 sm:p-4">
+      <div className="flex justify-center bg-white/[0.06] p-3 sm:p-4">
         <div
           className={cn(
-            'w-full overflow-hidden rounded-lg border border-slate-300 bg-white shadow-card transition-all',
+            'w-full overflow-hidden rounded-lg border border-white/15 bg-slate-900 shadow-card transition-all',
             device === 'mobile' ? 'max-w-[390px]' : 'max-w-none',
           )}
         >
@@ -306,11 +306,11 @@ export default function ProjectDetailPage() {
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <h1 className="truncate text-2xl font-semibold tracking-tight text-slate-900">{project.name}</h1>
+                <h1 className="truncate text-2xl font-semibold tracking-tight text-white">{project.name}</h1>
                 <button
                   type="button"
                   onClick={() => { setNameDraft(project.name); setEditingName(true) }}
-                  className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="rounded-md p-1 text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   aria-label="Rename project"
                 >
                   <Pencil className="h-4 w-4" />
@@ -318,7 +318,7 @@ export default function ProjectDetailPage() {
                 <StatusBadge status={project.status} />
               </div>
             )}
-            <p className="mt-1 truncate text-sm text-slate-500">
+            <p className="mt-1 truncate text-sm text-slate-400">
               {domainOf(project.source_url)} · created {formatDate(project.created_at)}
             </p>
           </div>
@@ -349,22 +349,22 @@ export default function ProjectDetailPage() {
             <Progress value={latestJob.progress} />
             <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
               <div>
-                <dt className="text-slate-400">Pages</dt>
-                <dd className="mt-0.5 font-medium tabular-nums text-slate-900">
+                <dt className="text-slate-500">Pages</dt>
+                <dd className="mt-0.5 font-medium tabular-nums text-white">
                   {latestJob.crawled_pages} / {latestJob.total_pages || '—'}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-400">Assets</dt>
-                <dd className="mt-0.5 font-medium tabular-nums text-slate-900">{latestJob.downloaded_assets}</dd>
+                <dt className="text-slate-500">Assets</dt>
+                <dd className="mt-0.5 font-medium tabular-nums text-white">{latestJob.downloaded_assets}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">Progress</dt>
-                <dd className="mt-0.5 font-medium tabular-nums text-slate-900">{latestJob.progress}%</dd>
+                <dt className="text-slate-500">Progress</dt>
+                <dd className="mt-0.5 font-medium tabular-nums text-white">{latestJob.progress}%</dd>
               </div>
               <div>
-                <dt className="text-slate-400">Errors</dt>
-                <dd className="mt-0.5 font-medium tabular-nums text-slate-900">{latestJob.errors?.length ?? 0}</dd>
+                <dt className="text-slate-500">Errors</dt>
+                <dd className="mt-0.5 font-medium tabular-nums text-white">{latestJob.errors?.length ?? 0}</dd>
               </div>
             </dl>
           </CardContent>
@@ -380,7 +380,7 @@ export default function ProjectDetailPage() {
           </TabsList>
           {tab === 'preview' && (
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Preview device">
+              <div className="flex items-center gap-1 rounded-lg bg-white/[0.06] p-1" role="group" aria-label="Preview device">
                 <Button variant={device === 'desktop' ? 'secondary' : 'ghost'} size="sm" className="h-7 gap-1.5 px-2.5" onClick={() => setDevice('desktop')} aria-pressed={device === 'desktop'}>
                   <Monitor className="h-3.5 w-3.5" /> Desktop
                 </Button>
@@ -402,7 +402,7 @@ export default function ProjectDetailPage() {
                 <PreviewFrame src={project.source_url} title="Original site" urlLabel={project.source_url} device={device} frameKey={frameKey} />
                 <PreviewFrame src={generatedSrc} title="Generated template" urlLabel={`${domainOf(project.source_url)} — local export`} device={device} frameKey={frameKey} />
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-slate-400">
+              <p className="mt-3 text-xs leading-relaxed text-slate-500">
                 Some websites refuse to be embedded (X-Frame-Options / CSP). If the original stays blank,
                 use “Open” above it — the generated template always previews from your export.
               </p>
@@ -420,8 +420,8 @@ export default function ProjectDetailPage() {
                   </Button>
                 )}
                 {isActive && (
-                  <span className="inline-flex items-center gap-2 text-sm text-slate-500">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-sky-500" /> Crawl in progress — {latestJob?.progress}% ({latestJob?.crawled_pages} pages)
+                  <span className="inline-flex items-center gap-2 text-sm text-slate-400">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-sky-500/100" /> Crawl in progress — {latestJob?.progress}% ({latestJob?.crawled_pages} pages)
                   </span>
                 )}
               </EmptyState>
@@ -462,7 +462,7 @@ export default function ProjectDetailPage() {
                 {selectedJob.errors?.length > 0 && (
                   <div className="mb-4 space-y-2">
                     {filteredLogs.errors.map((error, idx) => (
-                      <div key={`err-${idx}`} className="flex gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                      <div key={`err-${idx}`} className="flex gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300">
                         <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="break-words">{error}</span>
                       </div>
@@ -470,14 +470,14 @@ export default function ProjectDetailPage() {
                   </div>
                 )}
                 {filteredLogs.logs.length === 0 && filteredLogs.errors.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-slate-400">
+                  <p className="py-6 text-center text-sm text-slate-500">
                     {logQuery ? 'No log lines match your filter.' : 'This job produced no log output.'}
                   </p>
                 ) : (
                   <ol className="max-h-[480px] space-y-1 overflow-y-auto rounded-lg bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200">
                     {filteredLogs.logs.map((line, idx) => (
                       <li key={idx} className="flex gap-3">
-                        <span className="w-8 shrink-0 select-none text-right text-slate-500 tabular-nums">{idx + 1}</span>
+                        <span className="w-8 shrink-0 select-none text-right text-slate-400 tabular-nums">{idx + 1}</span>
                         <span className="break-all">{line}</span>
                       </li>
                     ))}
@@ -493,15 +493,15 @@ export default function ProjectDetailPage() {
             {jobs.length === 0 ? (
               <EmptyState icon={RotateCw} title="No crawl jobs yet" description="Start the first crawl from the button above — every run is recorded here." />
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-white/10">
                 {jobs.map((job) => (
                   <li key={job.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-sm font-medium text-slate-900">{formatDate(job.created_at)}</span>
+                        <span className="text-sm font-medium text-white">{formatDate(job.created_at)}</span>
                         <StatusBadge status={job.status} />
                       </div>
-                      <p className="mt-1 text-xs tabular-nums text-slate-400">
+                      <p className="mt-1 text-xs tabular-nums text-slate-500">
                         {job.crawled_pages} / {job.total_pages || '—'} pages · {job.downloaded_assets} assets · {job.errors?.length ?? 0} errors
                       </p>
                       {(job.status === 'running' || job.status === 'queued') && (

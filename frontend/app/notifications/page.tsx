@@ -95,8 +95,8 @@ export default function NotificationsPage() {
     <AppShell>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Notifications</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Notifications</h1>
+          <p className="mt-1 text-sm text-slate-400">
             {loading ? 'Loading…' : unreadCount > 0 ? `${unreadCount} unread` : 'You are all caught up'}
           </p>
         </div>
@@ -150,29 +150,29 @@ export default function NotificationsPage() {
               type="button"
               onClick={() => openEvent(event)}
               className={cn(
-                'flex w-full items-start gap-3.5 rounded-xl border p-4 text-left shadow-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
-                event.unread ? 'border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50' : 'border-slate-200 bg-white hover:bg-slate-50',
+                'flex w-full items-start gap-3.5 rounded-xl border p-4 text-left shadow-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+                event.unread ? 'border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/10' : 'border-white/10 bg-slate-900 hover:bg-white/[0.03]',
               )}
             >
               <span
                 className={cn(
                   'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
-                  event.job.status === 'completed' && 'bg-emerald-50 text-emerald-600',
-                  event.job.status === 'failed' && 'bg-red-50 text-red-600',
-                  event.job.status === 'cancelled' && 'bg-slate-100 text-slate-500',
+                  event.job.status === 'completed' && 'bg-emerald-500/10 text-emerald-400',
+                  event.job.status === 'failed' && 'bg-red-500/10 text-red-400',
+                  event.job.status === 'cancelled' && 'bg-white/[0.06] text-slate-400',
                 )}
               >
                 {event.job.status === 'failed' ? <TriangleAlert className="h-4.5 w-4.5" /> : <Bell className="h-4.5 w-4.5" />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium text-slate-900">{event.projectName}</span>
+                  <span className="text-sm font-medium text-white">{event.projectName}</span>
                   <StatusBadge status={event.job.status} />
-                  {event.unread && <span className="h-2 w-2 rounded-full bg-indigo-600" aria-label="Unread" />}
+                  {event.unread && <span className="h-2 w-2 rounded-full bg-blue-600" aria-label="Unread" />}
                 </span>
-                <span className="mt-0.5 block text-sm text-slate-700">{event.title}</span>
-                <span className="mt-0.5 block break-words text-sm text-slate-500">{event.description}</span>
-                <span className="mt-1 block text-xs text-slate-400">{timeAgo(event.job.updated_at || event.job.created_at)}</span>
+                <span className="mt-0.5 block text-sm text-slate-300">{event.title}</span>
+                <span className="mt-0.5 block break-words text-sm text-slate-400">{event.description}</span>
+                <span className="mt-1 block text-xs text-slate-500">{timeAgo(event.job.updated_at || event.job.created_at)}</span>
               </span>
             </button>
           ))}

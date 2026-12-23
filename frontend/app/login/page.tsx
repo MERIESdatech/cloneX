@@ -56,7 +56,7 @@ export default function LoginPage() {
       footer={
         <>
           New to cloneX?{' '}
-          <Link href="/register" className="font-medium text-indigo-600 hover:text-indigo-500">
+          <Link href="/register" className="font-medium text-blue-400 hover:text-blue-300">
             Create an account
           </Link>
         </>
@@ -91,7 +91,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 transition-colors hover:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -100,7 +100,7 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-300">
             {error}
           </p>
         )}
@@ -109,7 +109,7 @@ export default function LoginPage() {
           Sign in
         </Button>
       </form>
-      <p className="mt-4 text-center text-xs leading-relaxed text-slate-400">
+      <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
         Self-hosting locally? The seed admin credentials are documented in the project README.
       </p>
     </AuthLayout>

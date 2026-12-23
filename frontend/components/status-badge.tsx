@@ -16,10 +16,10 @@ const META: Record<string, { label: string; tone: Tone; pulse?: boolean }> = {
 }
 
 const DOT: Record<Tone, string> = {
-  success: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  destructive: 'bg-red-500',
-  info: 'bg-sky-500',
+  success: 'bg-emerald-500/100',
+  warning: 'bg-amber-500/100',
+  destructive: 'bg-red-500/100',
+  info: 'bg-sky-500/100',
   secondary: 'bg-slate-400',
 }
 

@@ -113,8 +113,8 @@ export default function LogsPage() {
     <AppShell>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Logs</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">Logs</h1>
+          <p className="mt-1 text-sm text-slate-400">
             {loading ? 'Loading…' : `${entries.length} lines across ${jobs.length} jobs · ${errorCount} errors`}
           </p>
         </div>
@@ -125,7 +125,7 @@ export default function LogsPage() {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search log lines or projects…" className="pl-9" aria-label="Search logs" />
         </div>
         <Select value={kindFilter} onChange={(e) => setKindFilter(e.target.value as 'all' | 'error' | 'log')} aria-label="Filter by type" className="sm:w-44">
@@ -159,7 +159,7 @@ export default function LogsPage() {
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <ScrollText className="h-5 w-5 text-slate-400" aria-hidden="true" /> Crawl output
+              <ScrollText className="h-5 w-5 text-slate-500" aria-hidden="true" /> Crawl output
             </CardTitle>
             <CardDescription>Newest first. Error lines are highlighted; open a project for its full job history.</CardDescription>
           </CardHeader>
@@ -170,21 +170,21 @@ export default function LogsPage() {
                   key={entry.key}
                   className={
                     entry.kind === 'error'
-                      ? 'rounded-lg border border-red-200 bg-red-50 px-4 py-3'
-                      : 'rounded-lg border border-slate-200 bg-slate-50 px-4 py-3'
+                      ? 'rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3'
+                      : 'rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3'
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <Link href={`/projects/${entry.projectId}`} className="font-medium text-slate-900 hover:text-indigo-600">
+                    <Link href={`/projects/${entry.projectId}`} className="font-medium text-white hover:text-blue-400">
                       {entry.projectName}
                     </Link>
                     <StatusBadge status={entry.status} />
-                    <span className={entry.kind === 'error' ? 'font-medium text-red-600' : 'text-slate-400'}>
+                    <span className={entry.kind === 'error' ? 'font-medium text-red-400' : 'text-slate-500'}>
                       {entry.kind === 'error' ? 'Error' : 'Log'}
                     </span>
-                    <span className="ml-auto tabular-nums text-slate-400">{formatDate(entry.time)}</span>
+                    <span className="ml-auto tabular-nums text-slate-500">{formatDate(entry.time)}</span>
                   </div>
-                  <p className={`mt-1.5 break-words font-mono text-xs leading-relaxed ${entry.kind === 'error' ? 'text-red-700' : 'text-slate-600'}`}>
+                  <p className={`mt-1.5 break-words font-mono text-xs leading-relaxed ${entry.kind === 'error' ? 'text-red-300' : 'text-slate-400'}`}>
                     {entry.message}
                   </p>
                 </li>

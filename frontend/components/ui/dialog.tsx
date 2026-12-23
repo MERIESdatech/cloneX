@@ -35,12 +35,12 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
       <div
         role="dialog"
         aria-modal="true"
-        className="relative z-10 max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-popover animate-dialog-in"
+        className="relative z-10 max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-popover animate-dialog-in"
       >
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="absolute right-4 top-4 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label="Close dialog"
         >
           <X className="h-5 w-5" />
@@ -52,11 +52,11 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
 }
 
 function DialogTitle({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <h2 className={cn('text-lg font-semibold tracking-tight text-slate-900', className)}>{children}</h2>
+  return <h2 className={cn('text-lg font-semibold tracking-tight text-white', className)}>{children}</h2>
 }
 
 function DialogDescription({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <p className={cn('mt-1 text-sm text-slate-500', className)}>{children}</p>
+  return <p className={cn('mt-1 text-sm text-slate-400', className)}>{children}</p>
 }
 
 function DialogFooter({ className, children }: { className?: string; children: React.ReactNode }) {

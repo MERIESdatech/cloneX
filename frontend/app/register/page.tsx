@@ -61,7 +61,7 @@ export default function RegisterPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link href="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
+          <Link href="/login" className="font-medium text-blue-400 hover:text-blue-300">
             Sign in
           </Link>
         </>
@@ -109,7 +109,7 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 transition-colors hover:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -124,23 +124,23 @@ export default function RegisterPage() {
                     'h-1 flex-1 rounded-full transition-colors',
                     password && i < passwordScore
                       ? passwordScore <= 2
-                        ? 'bg-red-500'
+                        ? 'bg-red-500/100'
                         : passwordScore === 3
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500'
-                      : 'bg-slate-200',
+                          ? 'bg-amber-500/100'
+                          : 'bg-emerald-500/100'
+                      : 'bg-slate-900/10',
                   )}
                 />
               ))}
             </div>
-            <p className="mt-1.5 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-slate-500">
               At least 8 characters. Mixing cases, numbers and symbols makes it stronger.
             </p>
           </div>
         </div>
 
         {error && (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-300">
             {error}
           </p>
         )}
@@ -149,7 +149,7 @@ export default function RegisterPage() {
           Create account
         </Button>
       </form>
-      <p className="mt-4 text-center text-xs leading-relaxed text-slate-400">
+      <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
         By creating an account you agree to only clone websites you own or have permission to clone.
       </p>
     </AuthLayout>

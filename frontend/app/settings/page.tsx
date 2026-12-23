@@ -125,25 +125,25 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <div className="max-w-3xl">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Settings</h1>
-        <p className="mt-1 text-sm text-slate-500">Account, security and crawl defaults for this workspace.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-white">Settings</h1>
+        <p className="mt-1 text-sm text-slate-400">Account, security and crawl defaults for this workspace.</p>
 
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <UserRound className="h-5 w-5 text-slate-400" aria-hidden="true" /> Profile
+              <UserRound className="h-5 w-5 text-slate-500" aria-hidden="true" /> Profile
             </CardTitle>
             <CardDescription>How you appear in this workspace. Changes save to your account.</CardDescription>
           </CardHeader>
           <CardContent>
             {user && (
-              <div className="mb-5 flex items-center gap-3.5 rounded-lg bg-slate-50 px-4 py-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white">
+              <div className="mb-5 flex items-center gap-3.5 rounded-lg bg-white/[0.03] px-4 py-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
                   {initialsOf(user.full_name || user.email)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-slate-900">{user.full_name || 'No name set'}</p>
-                  <p className="truncate text-xs text-slate-400">
+                  <p className="truncate text-sm font-medium text-white">{user.full_name || 'No name set'}</p>
+                  <p className="truncate text-xs text-slate-500">
                     {user.email} · member since {formatDateOnly(user.created_at)}
                   </p>
                 </div>
@@ -155,7 +155,7 @@ export default function SettingsPage() {
               <div>
                 <Label htmlFor="email">Email</Label>
                 <Input id="email" value={user?.email || ''} disabled className="mt-1.5" aria-describedby="email-hint" />
-                <p id="email-hint" className="mt-1.5 text-xs text-slate-400">Email is your sign-in identifier and cannot be changed here.</p>
+                <p id="email-hint" className="mt-1.5 text-xs text-slate-500">Email is your sign-in identifier and cannot be changed here.</p>
               </div>
               <div>
                 <Label htmlFor="full-name">Full name</Label>
@@ -169,7 +169,7 @@ export default function SettingsPage() {
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-slate-400" aria-hidden="true" /> Password
+              <KeyRound className="h-5 w-5 text-slate-500" aria-hidden="true" /> Password
             </CardTitle>
             <CardDescription>Verified against your current password before it changes.</CardDescription>
           </CardHeader>
@@ -183,7 +183,7 @@ export default function SettingsPage() {
                 <div>
                   <Label htmlFor="new-password">New password</Label>
                   <Input id="new-password" type={showPasswords ? 'text' : 'password'} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={8} className="mt-1.5" aria-describedby="new-password-hint" />
-                  <p id="new-password-hint" className="mt-1.5 text-xs text-slate-400">At least 8 characters.</p>
+                  <p id="new-password-hint" className="mt-1.5 text-xs text-slate-500">At least 8 characters.</p>
                 </div>
                 <div>
                   <Label htmlFor="confirm-password">Confirm new password</Label>
@@ -195,7 +195,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowPasswords((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   aria-pressed={showPasswords}
                 >
                   {showPasswords ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -203,7 +203,7 @@ export default function SettingsPage() {
                 </button>
               </div>
               {passwordError && (
-                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">{passwordError}</p>
+                <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-300">{passwordError}</p>
               )}
             </form>
           </CardContent>
@@ -212,7 +212,7 @@ export default function SettingsPage() {
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <SlidersHorizontal className="h-5 w-5 text-slate-400" aria-hidden="true" /> Crawl defaults
+              <SlidersHorizontal className="h-5 w-5 text-slate-500" aria-hidden="true" /> Crawl defaults
             </CardTitle>
             <CardDescription>Applied to new projects in this browser. You can still adjust them per project.</CardDescription>
           </CardHeader>
@@ -231,10 +231,10 @@ export default function SettingsPage() {
                 </Select>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3">
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-3">
               <div>
                 <Label htmlFor="default-robots">Respect robots.txt by default</Label>
-                <p className="mt-1 text-xs text-slate-500">Recommended for every crawl.</p>
+                <p className="mt-1 text-xs text-slate-400">Recommended for every crawl.</p>
               </div>
               <Switch id="default-robots" checked={respectRobots} onCheckedChange={(v) => { setRespectRobots(v); setPrefsDirty(true) }} aria-label="Respect robots.txt by default" />
             </div>
@@ -248,7 +248,7 @@ export default function SettingsPage() {
             <CardDescription>Sign out of cloneX in this browser.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button variant="outline" className="gap-2 text-red-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700" onClick={logout}>
+            <Button variant="outline" className="gap-2 text-red-300 hover:border-red-300 hover:bg-red-500/10 hover:text-red-300" onClick={logout}>
               <LogOut className="h-4 w-4" /> Sign out
             </Button>
           </CardContent>
