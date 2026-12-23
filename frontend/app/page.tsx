@@ -12,7 +12,7 @@ import {
   Link2,
   Eraser,
   LayoutTemplate,
-  PackageDown,
+  Package,
   FolderOpen,
   Download,
   Lock,
@@ -74,7 +74,7 @@ const features = [
     text: 'Compare the original site with your generated template in split view before you commit to a redesign direction.',
   },
   {
-    icon: PackageDown,
+    icon: Package,
     title: 'Editable ZIP export',
     text: 'Download the whole project as a ZIP — or a single HTML file — with a generated README that explains the structure.',
   },

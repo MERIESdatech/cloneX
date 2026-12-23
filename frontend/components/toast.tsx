@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react'
+import { CircleCheck, CircleAlert, Info, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type ToastKind = 'success' | 'error' | 'info'
@@ -30,8 +30,8 @@ export function useToast() {
 }
 
 const icons: Record<ToastKind, React.ReactNode> = {
-  success: <CheckCircle2 className="h-5 w-5 text-emerald-600" />,
-  error: <AlertCircle className="h-5 w-5 text-red-600" />,
+  success: <CircleCheck className="h-5 w-5 text-emerald-600" />,
+  error: <CircleAlert className="h-5 w-5 text-red-600" />,
   info: <Info className="h-5 w-5 text-indigo-600" />,
 }
 

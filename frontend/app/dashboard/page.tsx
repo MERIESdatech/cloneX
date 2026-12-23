@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
-  CheckCircle2,
+  CircleCheck,
   ChevronRight,
   Circle,
   FolderOpen,
@@ -185,7 +185,7 @@ export default function DashboardPage() {
             <StatsCard title="Total projects" value={formatNumber(stats.total)} icon={FolderOpen} description="All sites in this workspace" />
             <StatsCard title="Ready exports" value={formatNumber(stats.ready)} icon={Globe} description="Templates ready to download" />
             <StatsCard title="Active jobs" value={formatNumber(stats.crawling)} icon={Layers} description={stats.crawling ? 'Crawls running right now' : 'No crawls running'} />
-            <StatsCard title="Pages crawled" value={formatNumber(stats.pages)} icon={CheckCircle2} description="Across all finished and running jobs" />
+            <StatsCard title="Pages crawled" value={formatNumber(stats.pages)} icon={CircleCheck} description="Across all finished and running jobs" />
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -280,7 +280,7 @@ export default function DashboardPage() {
                       {checklist.map((step) => (
                         <li key={step.label} className="flex items-start gap-2.5 text-sm">
                           {step.done ? (
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                            <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
                           ) : (
                             <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" aria-hidden="true" />
                           )}

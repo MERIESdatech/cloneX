@@ -20,7 +20,7 @@ import {
   Smartphone,
   TriangleAlert,
   X,
-  XCircle,
+  CircleX,
 } from 'lucide-react'
 import { AppShell } from '@/components/app-shell'
 import { Button } from '@/components/ui/button'
@@ -217,7 +217,7 @@ export default function ProjectDetailPage() {
       )}
       {(latestJob?.status === 'running' || latestJob?.status === 'queued') && (
         <Button variant="destructive" onClick={() => setCancelOpen(true)}>
-          <XCircle className="h-4 w-4" /> Cancel
+          <CircleX className="h-4 w-4" /> Cancel
         </Button>
       )}
       {!isActive && latestJob?.status !== 'paused' && (

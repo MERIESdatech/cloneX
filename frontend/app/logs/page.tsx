@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import { CheckCircle2, Copy, ScrollText, Search, TriangleAlert } from 'lucide-react'
+import { CircleCheck, Copy, ScrollText, Search, TriangleAlert } from 'lucide-react'
 import { AppShell } from '@/components/app-shell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -147,7 +147,7 @@ export default function LogsPage() {
         </div>
       ) : entries.length === 0 ? (
         <Card className="mt-6">
-          <EmptyState icon={CheckCircle2} title="Nothing to report" description="No crawl has produced log output or errors yet. When a job runs into trouble, it will show up here with its project attached." />
+          <EmptyState icon={CircleCheck} title="Nothing to report" description="No crawl has produced log output or errors yet. When a job runs into trouble, it will show up here with its project attached." />
         </Card>
       ) : visible.length === 0 ? (
         <Card className="mt-6">
