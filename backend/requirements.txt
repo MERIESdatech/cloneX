@@ -20,6 +20,8 @@ email-validator==2.1.2
 
 # Celery & cache
 celery==5.4.0
+# kombu >= 5.5 requires redis-py >= 6.1; pin the compatible transport version
+kombu==5.3.7
 redis==5.0.6
 
 # Crawler / parsing
