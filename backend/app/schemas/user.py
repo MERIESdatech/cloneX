@@ -19,6 +19,12 @@ class UserUpdate(BaseModel):
     password: Optional[str] = None
 
 
+class UserMeUpdate(BaseModel):
+    full_name: Optional[str] = None
+    current_password: Optional[str] = None
+    new_password: Optional[str] = None
+
+
 class UserRead(UserBase):
     model_config = ConfigDict(from_attributes=True)
 
