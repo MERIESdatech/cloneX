@@ -9,16 +9,31 @@ import { healthApi, type User } from '@/lib/api'
 import { cn, initialsOf } from '@/lib/utils'
 
 interface NavbarProps {
-  user: User | null
-  onOpenMobileNav: () => void
-  onOpenSearch: () => void
+  user?: User | null
+  onOpenMobileNav?: () => void
+  onOpenSearch?: () => void
 }
 
-export function Navbar({ user, onOpenMobileNav, onOpenSearch }: NavbarProps) {
+export function Navbar({ user: userProp, onOpenMobileNav, onOpenSearch }: NavbarProps) {
   const router = useRouter()
   const [healthy, setHealthy] = React.useState<boolean | null>(null)
+  const [fetchedUser, setFetchedUser] = React.useState<User | null>(null)
   const [menuOpen, setMenuOpen] = React.useState(false)
   const menuRef = React.useRef<HTMLDivElement>(null)
+  // Legacy callers without the app shell render the navbar standalone.
+  const user = userProp !== undefined ? userProp : fetchedUser
+
+  React.useEffect(() => {
+    if (userProp !== undefined) return
+    let alive = true
+    import('@/lib/api')
+      .then(({ authApi }) => authApi.me())
+      .then((res) => alive && setFetchedUser(res.data))
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [userProp])
 
   React.useEffect(() => {
     let alive = true
@@ -48,19 +63,22 @@ export function Navbar({ user, onOpenMobileNav, onOpenSearch }: NavbarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur">
       <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="-ml-2 lg:hidden"
-          onClick={onOpenMobileNav}
-          aria-label="Open navigation menu"
-        >
-          <Menu className="h-5 w-5" />
-        </Button>
+        {onOpenMobileNav && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="-ml-2 lg:hidden"
+            onClick={onOpenMobileNav}
+            aria-label="Open navigation menu"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+        )}
 
         <button
           type="button"
           onClick={onOpenSearch}
+          disabled={!onOpenSearch}
           className="flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-left text-sm text-slate-400 transition-colors hover:border-slate-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:flex"
           aria-label="Search projects and pages"
         >
