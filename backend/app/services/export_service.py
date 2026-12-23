@@ -73,17 +73,27 @@ class ExportService:
         self.storage.write_text(self.project_id, "README.md", self._readme())
         self.storage.write_text(self.project_id, "package.json", self._package_json())
 
-        # Write pages
+        # Write pages. Hash-router variants (#/route) share the start page's
+        # filename; the first write wins (the JS app routes client-side).
+        written: set = set()
         for url, result in self.results.items():
             if not result.html:
                 continue
-            rewritten = self.rewriter.rewrite_html(result.html, url)
             filename = self._page_path(url)
+            if filename in written:
+                continue
+            rewritten = self.rewriter.rewrite_html(result.html, url)
             self.storage.write_text(self.project_id, f"pages/{filename}", rewritten)
+            written.add(filename)
 
-        # Copy index page
+        # Copy index page (fall back to any captured page if the start URL failed)
         start_filename = self._page_path(self.start_url)
-        index_html = self.storage.read_text(self.project_id, f"pages/{start_filename}")
+        if start_filename in written:
+            index_html = self.storage.read_text(self.project_id, f"pages/{start_filename}")
+        elif written:
+            index_html = self.storage.read_text(self.project_id, f"pages/{sorted(written)[0]}")
+        else:
+            index_html = "<!doctype html><html><body>No pages were captured.</body></html>"
         self.storage.write_text(self.project_id, "pages/index.html", index_html)
 
         return str(self.storage.get_base_path(self.project_id))
