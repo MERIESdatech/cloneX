@@ -188,6 +188,7 @@ class CrawlerService:
         self.asset_map: Dict[str, str] = {}
         # Asset URL -> response bytes captured in the browser.
         self.asset_blobs: Dict[str, bytes] = {}
+        self._in_flight = 0
         self._page_semaphore = None
         self._robots_cache: Dict[str, urllib.robotparser.RobotFileParser] = {}
 
@@ -234,11 +235,15 @@ class CrawlerService:
         while True:
             url, depth = await queue.get()
             try:
-                if depth > self.max_depth or len(self.results) >= self.max_pages:
+                if depth > self.max_depth or len(self.results) + self._in_flight >= self.max_pages:
                     continue
                 if self.respect_robots and not self._robots_allows(url):
                     continue
-                result = await self._fetch_page(url, context)
+                self._in_flight += 1
+                try:
+                    result = await self._fetch_page(url, context)
+                finally:
+                    self._in_flight -= 1
                 self.results[url] = result
                 if self.on_progress:
                     try:
