@@ -8,6 +8,12 @@ ready-to-edit ZIP — with a side-by-side preview before you download.
 
 ![cloneX landing page](docs/screenshots/landing.png)
 
+## Screenshots
+
+| Landing page | Workspace dashboard |
+| ------------ | ------------------- |
+| ![Landing](docs/screenshots/landing.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
 ---
 
 ## What cloneX does
