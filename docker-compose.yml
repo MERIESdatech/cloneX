@@ -57,7 +57,7 @@ services:
       - MAX_CONCURRENT_REQUESTS=${MAX_CONCURRENT_REQUESTS:-8}
       - ALLOW_PRIVATE_NETWORKS=${ALLOW_PRIVATE_NETWORKS:-false}
     volumes:
-      - ./storage:/app/storage
+      - storage_data:/app/storage
     ports:
       - "8000:8000"
     command: >
@@ -85,7 +85,7 @@ services:
       - MAX_CONCURRENT_REQUESTS=${MAX_CONCURRENT_REQUESTS:-8}
       - ALLOW_PRIVATE_NETWORKS=${ALLOW_PRIVATE_NETWORKS:-false}
     volumes:
-      - ./storage:/app/storage
+      - storage_data:/app/storage
     command: >
       sh -c "celery -A app.workers.celery_app worker --loglevel=info --concurrency=2"
 
@@ -107,3 +107,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  storage_data:
