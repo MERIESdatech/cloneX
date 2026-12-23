@@ -81,6 +81,7 @@ def _rewrite_css_urls(css: str, project_id: UUID, file_path: str, token: Optiona
     return _CSS_URL_RE.sub(repl, css)
 
 
+@router.get("", response_model=List[ProjectRead])
 @router.get("/", response_model=List[ProjectRead])
 async def list_projects(
     session: AsyncSession = Depends(get_db),
@@ -98,6 +99,7 @@ async def list_projects(
     return result.scalars().all()
 
 
+@router.post("", response_model=ProjectRead, status_code=201)
 @router.post("/", response_model=ProjectRead, status_code=201)
 async def create_project(
     project_in: ProjectCreate,

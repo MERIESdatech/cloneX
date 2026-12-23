@@ -16,6 +16,7 @@ from app.workers.tasks import run_crawl_task
 router = APIRouter()
 
 
+@router.get("", response_model=List[CrawlJobRead])
 @router.get("/", response_model=List[CrawlJobRead])
 async def list_crawl_jobs(
     session: AsyncSession = Depends(get_db),
@@ -30,6 +31,7 @@ async def list_crawl_jobs(
     return result.scalars().all()
 
 
+@router.post("", response_model=CrawlJobRead, status_code=201)
 @router.post("/", response_model=CrawlJobRead, status_code=201)
 async def start_crawl(
     job_in: CrawlJobCreate,
