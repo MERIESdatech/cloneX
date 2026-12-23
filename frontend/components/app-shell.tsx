@@ -20,7 +20,7 @@ export function markNotificationsRead(ids: string[]) {
   try {
     const current = readNotificationIds()
     ids.forEach((id) => current.add(id))
-    localStorage.setItem('clonex.readNotifications', JSON.stringify([...current]))
+    localStorage.setItem('clonex.readNotifications', JSON.stringify(Array.from(current)))
   } catch {
     // storage unavailable (private mode) — notifications simply reappear
   }
