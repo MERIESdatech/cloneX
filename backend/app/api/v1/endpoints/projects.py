@@ -1,11 +1,13 @@
 import os
+import posixpath
+import re
 import shutil
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,11 +15,70 @@ from app.database import get_db
 from app.models.project import Project
 from app.models.user import User
 from app.schemas.project import ProjectCreate, ProjectRead, ProjectUpdate
-from app.core.auth import get_current_user
+from app.core.auth import (
+    get_current_user,
+    get_current_user_flexible,
+    oauth2_scheme_optional,
+    resolve_request_token,
+)
 from app.services.project_service import delete_project_storage
 from app.services.export_service import ExportService
 
 router = APIRouter()
+
+_HTML_ATTR_RE = re.compile(r'(src|href)=("|\')([^"\']+)\2')
+_CSS_URL_RE = re.compile(r'url\((["\']?)([^)"\']+)\1\)')
+
+
+def _rewrite_preview_html(html: str, project_id: UUID, token: Optional[str]) -> str:
+    """Point preview asset/page references at the authenticated API routes."""
+    suffix = f"?access_token={token}" if token else ""
+
+    def repl(match: re.Match) -> str:
+        attr, quote, url = match.group(1), match.group(2), match.group(3)
+        if url.startswith(("http://", "https://", "//", "data:", "mailto:", "tel:", "javascript:")):
+            return match.group(0)
+        path, _, frag = url.partition("#")
+        path = path.split("?")[0]
+        if not path:
+            return match.group(0)
+        clean = path
+        while clean.startswith("../"):
+            clean = clean[3:]
+        if clean.startswith("./"):
+            clean = clean[2:]
+        clean = clean.lstrip("/")
+        if clean.startswith("assets/"):
+            target = f"/api/v1/projects/{project_id}/{clean}"
+        elif clean.endswith((".html", ".htm")):
+            target = f"/api/v1/projects/{project_id}/pages/{clean}"
+        else:
+            return match.group(0)
+        target += suffix
+        if frag:
+            target += f"#{frag}"
+        return f"{attr}={quote}{target}{quote}"
+
+    html = _HTML_ATTR_RE.sub(repl, html)
+    base_href = f"/api/v1/projects/{project_id}/pages/{suffix}"
+    if "<base" not in html:
+        html = html.replace("<head>", f'<head><base href="{base_href}">', 1)
+    return html
+
+
+def _rewrite_css_urls(css: str, project_id: UUID, file_path: str, token: Optional[str]) -> str:
+    suffix = f"?access_token={token}" if token else ""
+    base_dir = posixpath.dirname(file_path)
+
+    def repl(match: re.Match) -> str:
+        quote, url = match.group(1), match.group(2)
+        if url.startswith(("http://", "https://", "//", "data:", "#")):
+            return match.group(0)
+        path = url.split("?")[0].split("#")[0]
+        resolved = posixpath.normpath(posixpath.join(base_dir, path))
+        return f"url(/api/v1/projects/{project_id}/assets/{resolved}{suffix})"
+
+    return _CSS_URL_RE.sub(repl, css)
 
 
 @router.get("/", response_model=List[ProjectRead])
@@ -121,8 +182,11 @@ async def delete_project(
 @router.get("/{project_id}/preview")
 async def preview_project(
     project_id: UUID,
+    request: Request,
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+    access_token: Optional[str] = Query(None),
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_flexible),
 ):
     result = await session.execute(
         select(Project).where(Project.id == project_id, Project.owner_id == current_user.id)
@@ -138,18 +202,19 @@ async def preview_project(
         raise HTTPException(status_code=404, detail="Preview not available")
 
     html = index_path.read_text(encoding="utf-8")
-    base_href = f"/api/projects/{project_id}/pages/"
-    if "<base" not in html:
-        html = html.replace("<head>", f'<head><base href="{base_href}">', 1)
-    return HTMLResponse(content=html)
+    effective_token = resolve_request_token(request, token, access_token)
+    return HTMLResponse(content=_rewrite_preview_html(html, project_id, effective_token))
 
 
 @router.get("/{project_id}/pages/{page_path:path}")
 async def serve_project_page(
     project_id: UUID,
     page_path: str,
+    request: Request,
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+    access_token: Optional[str] = Query(None),
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_flexible),
 ):
     result = await session.execute(
         select(Project).where(Project.id == project_id, Project.owner_id == current_user.id)
@@ -170,18 +235,19 @@ async def serve_project_page(
         raise HTTPException(status_code=404, detail="Page not found")
 
     html = page_file.read_text(encoding="utf-8")
-    base_href = f"/api/projects/{project_id}/pages/"
-    if "<base" not in html:
-        html = html.replace("<head>", f'<head><base href="{base_href}">', 1)
-    return HTMLResponse(content=html)
+    effective_token = resolve_request_token(request, token, access_token)
+    return HTMLResponse(content=_rewrite_preview_html(html, project_id, effective_token))
 
 
 @router.get("/{project_id}/assets/{file_path:path}")
 async def serve_project_asset(
     project_id: UUID,
     file_path: str,
+    request: Request,
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+    access_token: Optional[str] = Query(None),
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user_flexible),
 ):
     result = await session.execute(
         select(Project).where(Project.id == project_id, Project.owner_id == current_user.id)
@@ -201,6 +267,11 @@ async def serve_project_asset(
 
     if not asset_path.exists() or not asset_path.is_file():
         raise HTTPException(status_code=404, detail="Asset not found")
+    if asset_path.suffix.lower() == ".css":
+        effective_token = resolve_request_token(request, token, access_token)
+        css = asset_path.read_text(encoding="utf-8", errors="ignore")
+        rewritten = _rewrite_css_urls(css, project_id, file_path, effective_token)
+        return Response(content=rewritten, media_type="text/css")
     return FileResponse(asset_path)
 
 
