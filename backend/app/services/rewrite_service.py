@@ -77,24 +77,50 @@ class RewriteService:
 
         for tag in soup.find_all("link"):
             href = tag.get("href")
-            if href and ("icon" in tag.get("rel", []) or "shortcut" in tag.get("rel", [])):
-                tag.decompose()
-                continue
             if href:
                 local = self._to_local_asset(href, page_url)
                 if local:
                     tag["href"] = local
 
-        # Rewrite internal links to local .html
+        # Media and embedded content
+        for tag in soup.find_all("source"):
+            if tag.get("src"):
+                tag["src"] = self._to_local_asset(tag.get("src"), page_url)
+            if tag.get("srcset"):
+                tag["srcset"] = self._rewrite_srcset(tag.get("srcset"), page_url)
+        for tag in soup.find_all("video"):
+            if tag.get("src"):
+                tag["src"] = self._to_local_asset(tag.get("src"), page_url)
+            if tag.get("poster"):
+                tag["poster"] = self._to_local_asset(tag.get("poster"), page_url)
+        for tag in soup.find_all("audio"):
+            if tag.get("src"):
+                tag["src"] = self._to_local_asset(tag.get("src"), page_url)
+        for tag in soup.find_all("object"):
+            if tag.get("data"):
+                tag["data"] = self._to_local_asset(tag.get("data"), page_url)
+        for tag in soup.find_all("embed"):
+            if tag.get("src"):
+                tag["src"] = self._to_local_asset(tag.get("src"), page_url)
+        for tag in soup.find_all("iframe"):
+            if tag.get("src"):
+                local = self._to_local_asset(tag.get("src"), page_url)
+                if local:
+                    tag["src"] = local
+
+        # Inline styles and <style> blocks can carry url(...) references
+        for tag in soup.find_all(style=True):
+            tag["style"] = self._rewrite_css_url_value(tag.get("style"), page_url)
+        for tag in soup.find_all("style"):
+            if tag.string:
+                tag.string = self._rewrite_css_urls_fallback(tag.string, page_url)
+
+        # Rewrite internal links to local .html; keep external links intact
+        # so the replica navigates exactly like the original.
         for tag in soup.find_all("a", href=True):
             href = tag.get("href")
-            if href and self._is_internal(href):
+            if href and self._is_internal_page(href, page_url):
                 tag["href"] = self._to_local_page(href, page_url)
-            elif href and href.startswith("http"):
-                # External link: replace with placeholder or keep as-is depending on policy
-                tag["href"] = "#"
-                tag["target"] = "_blank"
-                tag["rel"] = "noopener"
 
         # Replace branding in text
         self._replace_text_nodes(soup)
@@ -103,7 +129,9 @@ class RewriteService:
         for meta in soup.find_all("meta"):
             prop = meta.get("property", "").lower()
             name = meta.get("name", "").lower()
-            if prop.startswith("og:") or name in ("author", "twitter:title", "twitter:description"):
+            if prop in ("og:image", "og:image:url", "twitter:image") and meta.get("content"):
+                meta["content"] = self._to_local_asset(meta.get("content"), page_url)
+            elif prop.startswith("og:") or name in ("author", "twitter:title", "twitter:description"):
                 content = meta.get("content")
                 if content:
                     meta["content"] = self._apply_replacements(content)
@@ -115,6 +143,7 @@ class RewriteService:
         return str(soup)
 
     def rewrite_css(self, css_text: str, css_url: str) -> str:
+        css_text = self._rewrite_css_imports(css_text, css_url)
         try:
             sheet = cssutils.parseString(css_text)
             for rule in sheet:
@@ -131,6 +160,19 @@ class RewriteService:
         except Exception:
             # Fallback to regex
             return self._rewrite_css_urls_fallback(css_text, css_url)
+
+    def _rewrite_css_imports(self, css_text: str, css_url: str) -> str:
+        def repl(match):
+            quote, raw = match.group(1), match.group(2).strip()
+            if not raw or raw.startswith("data:"):
+                return match.group(0)
+            full = normalize_url(raw, css_url)
+            local = self.asset_map.get(full)
+            if local:
+                return f"@import {quote}../{local}{quote}"
+            return match.group(0)
+
+        return re.sub(r'@import\s+(["\'])([^"\']+)\1', repl, css_text)
 
     def _rewrite_css_url_value(self, value: str, base_url: str) -> str:
         def repl(match):
@@ -171,9 +213,8 @@ class RewriteService:
         if local:
             # Pages live in pages/, assets live at project root under assets/.
             return f"../{local}"
-        # External / broken asset -> remove
-        if full.startswith("http") and not self._is_internal(full):
-            return ""
+        # Not captured locally: keep the original reference so the replica
+        # still works online instead of pointing at a missing file.
         return value
 
     def _rewrite_srcset(self, srcset: str, page_url: str) -> str:
@@ -195,6 +236,24 @@ class RewriteService:
             return False
         parsed = urlparse(url)
         return parsed.netloc.lower() == self.base_parsed.netloc.lower()
+
+    def _is_internal_page(self, href: str, page_url: str) -> bool:
+        if href.startswith(("/", "#", "mailto:", "tel:", "javascript:", "data:")):
+            # Hash-router links (#/route) stay client-side in the replica.
+            if href.startswith("#"):
+                return False
+            if href.startswith("//"):
+                return False
+            return href.startswith("/")
+        full = urljoin(page_url, href)
+        parsed = urlparse(full)
+        if parsed.netloc.lower() != self.base_parsed.netloc.lower():
+            return False
+        ext = Path(parsed.path).suffix.lower()
+        return ext not in (
+            ".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp",
+            ".ico", ".woff", ".woff2", ".ttf", ".mp4", ".webm", ".pdf", ".zip",
+        )
 
     def _to_local_page(self, url: str, page_url: str) -> str:
         full = normalize_url(url, page_url)
