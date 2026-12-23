@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  // FastAPI routes are registered with trailing slashes (/projects/).
+  // Without this, Next 308-redirects them away and the proxy loops.
+  skipTrailingSlashRedirect: true,
   images: {
     unoptimized: true,
   },
