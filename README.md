@@ -1,191 +1,121 @@
 # cloneX — Website Template Extractor
 
-> **Authorized website cloning for redesign & development.**
+**Turn a website you own or administer into a clean, editable project template.**
 
-cloneX is a production-ready SaaS application that crawls websites you own or have permission to clone, downloads their assets, removes proprietary branding, and generates clean, editable project templates.
+cloneX crawls an authorized website, downloads its pages and assets, removes tracking
+and proprietary branding, rewrites every reference to local paths, and exports a
+ready-to-edit ZIP — with a side-by-side preview before you download.
 
-![cloneX](frontend/public/logo.png)
-
----
-
-## What cloneX Does
-
-1. **Crawl** — Follows internal links, detects sitemaps, respects `robots.txt`
-2. **Download** — Saves HTML, CSS, JS, images, fonts, icons, and media
-3. **Rewrite** — Converts absolute URLs to local paths, repairs broken links
-4. **Sanitize** — Removes analytics, tracking scripts, and proprietary branding
-5. **Export** — Generates a ready-to-edit project with `README.md` and `package.json`
+![cloneX landing page](docs/screenshots/landing.png)
 
 ---
 
-## Quick Start (Docker)
+## What cloneX does
 
-The fastest way to run cloneX is with Docker Compose.
+1. **Crawl** — follows internal links and sitemaps, respecting `robots.txt` by default
+2. **Download** — saves HTML, CSS, JavaScript, images, fonts, icons and media
+3. **Rewrite** — converts absolute URLs to local paths and repairs broken references
+4. **Clean** — removes analytics/tracking scripts, credentials and tokens, and turns branding into editable placeholders (`{{COMPANY_NAME}}`, `{{EMAIL}}`, `{{PHONE}}`, `{{ADDRESS}}`, `{{COPYRIGHT}}`)
+5. **Export** — generates a project with `pages/`, `assets/`, a `README.md` and a `package.json` starter
+
+## Features
+
+- **Guided project creation** — Quick / Standard / Deep crawl presets, robots.txt toggle, optional branding placeholders, and a required authorization confirmation
+- **Live job control** — progress, pause / resume / cancel, automatic refresh while a crawl runs
+- **Preview & compare** — original site beside the generated template, desktop or mobile width, with reload
+- **One-click downloads** — full project ZIP or the homepage as a single HTML file, straight from the UI
+- **History, logs & notifications** — every job is recorded; errors are filterable and copyable; finished, failed and cancelled crawls surface as notifications
+- **Workspace settings** — profile and password management (verified server-side) plus reusable crawl defaults
+- **Keyboard-first shell** — `Ctrl+K` command palette across pages and projects, API health indicator, fully responsive layout
+
+## Responsible use
+
+cloneX is designed for **authorized use only**: websites you own, administer, or have
+explicit permission to clone. Private-network and localhost targets are blocked by
+default, `robots.txt` is respected by default, and exports never include credentials.
+You are responsible for complying with applicable laws, terms of service and
+`robots.txt` directives.
+
+---
+
+## Quick start (Docker)
 
 ### Requirements
 
 - [Docker](https://docs.docker.com/get-docker/)
 - [Docker Compose](https://docs.docker.com/compose/)
 
-### 1. Clone the repository
+### 1. Clone and configure
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/MERIESdatech/cloneX.git
 cd cloneX
-```
-
-### 2. Add your branding images
-
-Place these files in `frontend/public/`:
-
-```text
-frontend/public/logo.png   # your site logo
-frontend/public/bg.jpg     # your dark background
-```
-
-### 3. Configure environment
-
-```bash
 cp .env.example .env
 ```
 
-Edit `.env` if needed. The defaults work for local development.
+The defaults work for local development. Change `SECRET_KEY` and the seed admin
+credentials in `.env` before any real deployment.
 
-### 4. Start the stack
+### 2. Start the stack
 
 ```bash
 docker compose up --build -d
 ```
 
-Wait ~60–90 seconds for the database, backend, worker, and frontend to start.
+Wait 60–90 seconds for the database, backend, worker and frontend to become healthy
+(the first build also downloads the Playwright Chromium browser).
 
-### 5. Open the app
+### 3. Open the app
 
-| Service | URL |
-|---------|-----|
-| Frontend | http://localhost:3000 |
-| API Docs | http://localhost:8000/api/docs |
-| Health | http://localhost:8000/health |
+| Service   | URL                           |
+| --------- | ----------------------------- |
+| Frontend  | http://localhost:3000         |
+| API docs  | http://localhost:8000/api/docs |
+| Health    | http://localhost:8000/health  |
 
-### 6. Login
+### 4. Sign in
 
-Default admin account (created automatically on every startup):
+Default local admin (configurable via `FIRST_SUPERUSER_EMAIL` / `FIRST_SUPERUSER_PASSWORD`):
 
 - **Email:** `admin@cloneforge.local`
 - **Password:** `admin`
 
-The password is reset to these values every time the backend container starts, so this login is guaranteed to work even if the database already exists.
+## Usage
 
-> **Security tip:** Change `FIRST_SUPERUSER_EMAIL` and `FIRST_SUPERUSER_PASSWORD` in `.env` for production.
-
----
-
-## Step-by-Step Usage Guide
-
-### Create your first clone project
-
-1. **Open the dashboard** at http://localhost:3000/dashboard
-2. Click **Projects** in the sidebar
-3. Click **New project**
-4. Enter:
-   - **Project name:** My Site Clone
-   - **Website URL:** `https://example.com` (a site you own or authorize)
-5. Click **Create & clone**
-
-### Monitor the crawl
-
-- The crawl starts automatically
-- Watch the progress bar on the project detail page
-- You can **pause**, **resume**, or **cancel** the job
-
-### Preview the result
-
-Once the crawl completes:
-
-1. Open the project
-2. Switch between:
-   - **Original preview** — the live source site
-   - **Generated preview** — your cloned template
-   - **Split screen** — side-by-side comparison
-
-### Download the template
-
-Use the API to download the exported project:
-
-```bash
-# Login
-curl -X POST "http://localhost:8000/api/v1/auth/login" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=admin@cloneforge.local&password=admin"
-
-# Download as ZIP (replace PROJECT_ID)
-curl "http://localhost:8000/api/v1/projects/PROJECT_ID/download?format=zip" \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -o project.zip
-```
-
-The ZIP contains:
-
-```text
-project/
-├── pages/          # Crawled HTML pages
-├── assets/
-│   ├── css/        # Stylesheets
-│   ├── js/         # JavaScript files
-│   ├── images/     # Image assets
-│   └── fonts/      # Font files
-├── README.md
-└── package.json
-```
-
-### Customize placeholders
-
-Open any exported HTML file and replace placeholders:
-
-- `{{COMPANY_NAME}}`
-- `{{EMAIL}}`
-- `{{PHONE}}`
-- `{{ADDRESS}}`
-- `{{COPYRIGHT}}`
-
----
+1. Open the **Dashboard** and paste a URL into the quick-clone bar — or go to
+   **Projects → New project**.
+2. Review the suggested name, pick a crawl preset (Quick / Standard / Deep),
+   confirm you own the site or have permission to clone it, and create the project.
+   The crawl starts immediately.
+3. Watch progress on the project page; pause, resume or cancel at any time.
+4. When the crawl finishes, compare the **original** and **generated** previews
+   side by side (switch between desktop and mobile widths as needed).
+5. **Download** the project ZIP (or a single HTML file), unzip it, and replace the
+   `{{PLACEHOLDERS}}` with your own branding.
 
 ## Configuration
 
-Key environment variables in `.env`:
+Key variables in `.env`:
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `SECRET_KEY` | JWT signing key | change in production |
-| `DATABASE_URL` | PostgreSQL connection | local Docker |
-| `REDIS_URL` | Redis connection | local Docker |
-| `STORAGE_TYPE` | `local` or `s3` | `local` |
-| `MAX_CRAWL_DEPTH` | Max crawl depth | `5` |
-| `ALLOW_PRIVATE_NETWORKS` | Allow local/private targets | `false` |
-| `FIRST_SUPERUSER_EMAIL` | Seed admin email | `admin@cloneforge.local` |
-| `FIRST_SUPERUSER_PASSWORD` | Seed admin password | `admin` |
+| Variable                      | Description                                   | Default                              |
+| ----------------------------- | --------------------------------------------- | ------------------------------------ |
+| `SECRET_KEY`                  | JWT signing key — change in production        | `change-me-in-production`            |
+| `DATABASE_URL`                | PostgreSQL connection                         | local Docker                         |
+| `REDIS_URL`                   | Redis connection (queue + broker)             | local Docker                         |
+| `STORAGE_TYPE`                | `local` or `s3`                               | `local`                              |
+| `MAX_CRAWL_DEPTH`             | Hard cap for crawl depth                      | `5`                                  |
+| `ALLOW_PRIVATE_NETWORKS`      | Allow private/local targets                   | `false`                              |
+| `FIRST_SUPERUSER_EMAIL`       | Seed admin email                              | `admin@cloneforge.local`             |
+| `FIRST_SUPERUSER_PASSWORD`    | Seed admin password                           | `admin`                              |
 
-For S3-compatible storage, also set:
+## Local development
 
-```env
-STORAGE_TYPE=s3
-AWS_ACCESS_KEY_ID=...
-AWS_SECRET_ACCESS_KEY=...
-AWS_REGION=...
-S3_BUCKET_NAME=...
-S3_ENDPOINT_URL=...
-```
-
----
-
-## Local Development
-
-### Backend
+### Backend + worker
 
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+# Windows: .venv\Scripts\activate — otherwise: source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
 alembic upgrade head
@@ -193,11 +123,9 @@ python -m app.initial_data
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Worker
+In a second terminal:
 
 ```bash
-cd backend
-source .venv/bin/activate
 celery -A app.workers.celery_app worker --loglevel=info
 ```
 
@@ -209,99 +137,51 @@ npm install
 npm run dev
 ```
 
----
+## Project structure
 
-## API Documentation
+```text
+cloneX/
+├── backend/                 # FastAPI API, Celery worker, crawler
+│   └── app/
+│       ├── api/v1/          # auth, users, projects, crawl endpoints
+│       ├── services/        # crawler, rewrite, export, storage
+│       ├── workers/         # Celery tasks
+│       └── models/          # SQLAlchemy models
+├── frontend/                # Next.js 14 app (App Router)
+│   ├── app/                 # landing, auth, dashboard, projects, history, logs, settings
+│   ├── components/          # app shell, sidebar, dialogs, UI primitives
+│   └── lib/                 # API client, formatting helpers
+├── docs/screenshots/        # README screenshots
+└── docker-compose.yml
+```
 
-Interactive API docs are available at:
+## Tech stack
 
-- **Swagger UI:** http://localhost:8000/api/docs
-- **ReDoc:** http://localhost:8000/api/redoc
-
----
-
-## Security & Authorization
-
-cloneX is designed for legitimate, authorized use only:
-
-- Only `http://` and `https://` URLs are accepted
-- Private networks and localhost are blocked by default
-- `robots.txt` is respected by default
-- Analytics, tracking, and authentication tokens are removed from exports
-- Credentials are never included in exported projects
-
-**You must only clone websites you own or have explicit written permission to clone.**
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|------------|
+| Layer    | Technology                                             |
+| -------- | ------------------------------------------------------ |
 | Frontend | Next.js 14, React 18, TypeScript, Tailwind CSS, Framer Motion |
-| Backend | FastAPI, SQLAlchemy, Pydantic |
-| Database | PostgreSQL 15 |
-| Queue | Redis, Celery |
-| Crawler | Playwright, BeautifulSoup, requests |
-| DevOps | Docker, Docker Compose, GitHub Actions |
-
----
+| Backend  | FastAPI, SQLAlchemy (async), Pydantic                 |
+| Data     | PostgreSQL 15, Redis 7                                |
+| Queue    | Celery                                                |
+| Crawler  | Playwright, BeautifulSoup, requests                   |
+| DevOps   | Docker Compose                                        |
 
 ## Troubleshooting
 
-### Database is unhealthy
+- **Database unhealthy** — `docker compose down -v && docker compose up --build -d`
+- **Port already in use** — stop the conflicting service or change the port mapping
+- **Crawl seems stuck** — check `docker compose logs worker -f`, or open the
+  project's **Activity** tab; try the Quick preset with fewer pages
+- **Preview of the original site is blank** — many sites send `X-Frame-Options`
+  or a CSP that forbids embedding; use "Open" on the preview frame. The generated
+  template preview is served from your own export and always works.
 
-```bash
-docker compose down -v
-docker compose up --build -d
-```
+## API
 
-### Port 5432 already in use
+Interactive docs: http://localhost:8000/api/docs (Swagger) and `/api/redoc`.
 
-```bash
-netstat -ano | findstr :5432
-```
+## License & disclaimer
 
-Stop the conflicting service or change the port in `.env` and `docker-compose.yml`.
-
-### Crawl gets stuck
-
-Check worker logs:
-
-```bash
-docker compose logs worker -f
-```
-
-Reduce `max_depth` and `max_pages` for faster results.
-
-### Frontend shows broken logo/background
-
-Make sure `logo.png` and `bg.jpg` exist in `frontend/public/`, then rebuild:
-
-```bash
-docker compose down
-docker compose up --build -d
-```
-
----
-
-## Deploy to Production
-
-1. Change `SECRET_KEY` to a secure random string
-2. Use managed PostgreSQL and Redis
-3. Configure S3-compatible storage
-4. Run migrations with Alembic
-5. Use a reverse proxy (nginx/traefik) with TLS
-6. Set `NODE_ENV=production` and `DEBUG=false`
-
----
-
-## License & Disclaimer
-
-cloneX is provided for legitimate website redesign and template extraction on sites you own or are authorized to clone. Users are responsible for complying with applicable laws, terms of service, and `robots.txt` directives.
-
----
-
-## Support
-
-For issues or feature requests, open a GitHub issue.
+cloneX is provided for legitimate website redesign and template extraction on sites
+you own or are authorized to clone. Users are responsible for complying with
+applicable laws, terms of service and `robots.txt` directives.
