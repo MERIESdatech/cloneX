@@ -46,9 +46,9 @@ storage/exports/*
 Thumbs.db
 desktop.ini
 
-# Logs
+# Logs (repository root only — frontend/app/logs is a Next.js route)
 *.log
-logs/
+/logs/
 
 # Docker
 .dockerignore
