@@ -8,8 +8,12 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG NEXT_PUBLIC_API_URL=http://localhost:8000
-ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+# Empty NEXT_PUBLIC_API_URL keeps browser calls same-origin; the rewrites
+# baked at build time proxy /api/* and /health to API_URL (the backend
+# service inside the Compose network).
+ARG NEXT_PUBLIC_API_URL=
+ARG API_URL=http://backend:8000
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} API_URL=${API_URL}
 RUN npm run build
 
 FROM node:20-alpine AS runner
