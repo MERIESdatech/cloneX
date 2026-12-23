@@ -92,7 +92,7 @@ async def _run_crawl(self, job_id: str):
 
         crawler_ref: dict = {}
         progress_lock = asyncio.Lock()
-        last_commit = {"at": 0.0, "logs": []}
+        last_commit = {"at": 0.0, "logs": [], "max_progress": 0}
 
         async def on_progress(done: int, total: int, url: str, status: int):
             # Live progress in the UI while pages are still being rendered.
@@ -120,7 +120,10 @@ async def _run_crawl(self, job_id: str):
                             return
                         fresh.crawled_pages = crawled
                         fresh.total_pages = max(total, done)
-                        fresh.progress = min(45, int(done / max(1, total) * 45))
+                        # Total grows as links are discovered; keep the bar monotonic.
+                        computed = min(45, int(done / max(1, total) * 45))
+                        last_commit["max_progress"] = max(last_commit["max_progress"], computed)
+                        fresh.progress = last_commit["max_progress"]
                         fresh.logs = list(last_commit["logs"])
                         await progress_session.commit()
                 except Exception:
