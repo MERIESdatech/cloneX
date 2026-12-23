@@ -1,6 +1,10 @@
 import axios, { AxiosError } from 'axios'
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+// Empty by default: the browser talks to the Next.js origin and
+// next.config rewrites proxy /api/* (and /health) to the backend.
+// This avoids CORS and localhost/IPv6 port-forwarding issues.
+// Set NEXT_PUBLIC_API_URL at build time only for split-origin deployments.
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || ''
 
 export const api = axios.create({
   baseURL: `${API_BASE_URL}/api/v1`,
