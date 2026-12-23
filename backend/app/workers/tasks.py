@@ -1,6 +1,7 @@
 import asyncio
-import json
+import time
 from pathlib import Path
+from urllib.parse import urlparse
 from uuid import UUID
 
 from celery import states
@@ -10,13 +11,13 @@ from app.workers.celery_app import celery_app
 from app.database import AsyncSessionLocal
 from app.models.crawl_job import CrawlJob
 from app.models.project import Project
-from app.services.crawler_service import CrawlerService
+from app.services.crawler_service import CrawlerService, URLValidationError
 from app.services.export_service import ExportService
 from app.services.rewrite_service import RewriteService
 from app.services.storage_service import StorageService
 
 
-@celery_app.task(bind=True, max_retries=3)
+@celery_app.task(bind=True)
 def run_crawl_task(self, job_id: str):
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
@@ -24,6 +25,40 @@ def run_crawl_task(self, job_id: str):
         return loop.run_until_complete(_run_crawl(self, job_id))
     finally:
         loop.close()
+
+
+def _rewrite_js_asset_urls(text: str, asset_map: dict, js_local_path: str) -> str:
+    """Point JS references (full URLs, origin+path and bare paths) at the
+    locally captured files, relative to the JS file's own folder."""
+    if not text or not asset_map:
+        return text
+    js_dir = Path(js_local_path).parent  # e.g. assets/js
+    replacements = []
+    for original_url, local in asset_map.items():
+        parsed = urlparse(original_url)
+        # local is like "css/main.css"; from assets/js/ that is ../css/main.css
+        try:
+            rel = "../" + local
+        except Exception:
+            continue
+        variants = {original_url}
+        if parsed.scheme and parsed.netloc:
+            variants.add(f"{parsed.scheme}://{parsed.netloc}{parsed.path}")
+            if parsed.query:
+                variants.add(f"{parsed.scheme}://{parsed.netloc}{parsed.path}?{parsed.query}")
+        if parsed.path:
+            variants.add(parsed.path)
+            if parsed.query:
+                variants.add(f"{parsed.path}?{parsed.query}")
+        for variant in variants:
+            if variant and len(variant) > 1:
+                replacements.append((variant, rel))
+    # Longest first so specific URLs are replaced before their prefixes.
+    replacements.sort(key=lambda item: -len(item[0]))
+    for variant, rel in replacements:
+        if variant in text:
+            text = text.replace(variant, rel)
+    return text
 
 
 async def _run_crawl(self, job_id: str):
@@ -43,6 +78,8 @@ async def _run_crawl(self, job_id: str):
 
         job.status = "running"
         job.progress = 0
+        job.errors = []
+        job.logs = []
         await session.commit()
 
         start_url = project.source_url
@@ -50,8 +87,26 @@ async def _run_crawl(self, job_id: str):
         max_depth = options.get("max_depth", 2)
         max_pages = options.get("max_pages", 20)
         respect_robots = options.get("respect_robots", True)
-        max_concurrent = options.get("max_concurrent", 8)
-        wait_until = options.get("wait_until", "domcontentloaded")
+        max_concurrent = min(int(options.get("max_concurrent", 3) or 3), 4)
+        wait_until = options.get("wait_until") or "networkidle"
+
+        crawler_ref: dict = {}
+        last_commit = {"at": 0.0}
+
+        async def on_progress(done: int, total: int, url: str, status: int):
+            # Live progress in the UI while pages are still being rendered.
+            crawler = crawler_ref.get("crawler")
+            crawled = 0
+            if crawler is not None:
+                crawled = sum(1 for r in crawler.results.values() if r.status == 200)
+            job.crawled_pages = crawled
+            job.total_pages = max(total, done)
+            job.progress = min(45, int(done / max(1, total) * 45))
+            job.logs = ((job.logs or []) + [f"[{done}] {url} -> {status}"])[-200:]
+            now = time.monotonic()
+            if now - last_commit["at"] >= 1.0:
+                last_commit["at"] = now
+                await session.commit()
 
         try:
             crawler = CrawlerService(
@@ -61,70 +116,69 @@ async def _run_crawl(self, job_id: str):
                 respect_robots=respect_robots,
                 max_concurrent=max_concurrent,
                 wait_until=wait_until,
-                page_timeout=20000,
+                page_timeout=30000,
+                on_progress=on_progress,
             )
+            crawler_ref["crawler"] = crawler
 
             self.update_state(state=states.STARTED, meta={"status": "crawling pages"})
             pages = await crawler.crawl()
 
             job.total_pages = len(pages)
             job.crawled_pages = sum(1 for r in pages.values() if r.status == 200)
-            failed_pages = sum(1 for r in pages.values() if r.error)
-            job.progress = max(1, int((job.crawled_pages / max(1, job.total_pages)) * 45))
+            page_errors = [
+                f"{r.url}: {r.error}" for r in pages.values() if r.error
+            ]
+            if page_errors:
+                job.errors = (job.errors or []) + page_errors[:50]
+            job.progress = 50
             await session.commit()
 
             self.update_state(state=states.STARTED, meta={"status": "downloading assets"})
             asset_map = await crawler.download_assets()
             job.downloaded_assets = len(asset_map)
-            job.progress = 70
+            job.progress = 65
             await session.commit()
 
-            # Save raw assets to storage
             storage = StorageService()
             rewriter = RewriteService(
                 base_url=start_url,
                 asset_map=asset_map,
                 replacements=project.replacements or {},
             )
-            loop = asyncio.get_event_loop()
             total_assets = len(asset_map)
             for idx, (original_url, relative_path) in enumerate(asset_map.items()):
                 try:
-                    import requests
-
-                    def fetch(u):
-                        return requests.get(u, timeout=20, headers={"User-Agent": "cloneX/1.0"})
-
-                    resp = await loop.run_in_executor(None, fetch, original_url)
-                    if resp.status_code == 200:
-                        content = resp.content
-                        # Rewrite CSS paths
-                        if relative_path.lower().endswith(".css"):
-                            try:
-                                text = resp.text
-                                rewritten_css = rewriter.rewrite_css(text, original_url)
-                                content = rewritten_css.encode("utf-8")
-                            except Exception:
-                                pass
-                        # Basic JS sanitization: remove base origin references
-                        if relative_path.lower().endswith(".js"):
-                            try:
-                                text = resp.text
-                                text = text.replace(rewriter.base_origin, "")
-                                content = text.encode("utf-8")
-                            except Exception:
-                                pass
-                        storage.write_bytes(str(project.id), relative_path, content)
+                    content = crawler.asset_blobs.get(original_url)
+                    if content is None:
+                        continue
+                    # Rewrite CSS paths
+                    if relative_path.lower().endswith(".css"):
+                        try:
+                            text = content.decode("utf-8", "ignore")
+                            rewritten_css = rewriter.rewrite_css(text, original_url)
+                            content = rewritten_css.encode("utf-8")
+                        except Exception:
+                            pass
+                    # Point JS bundle references at the captured local files
+                    # so lazy chunks and client-side routes work offline.
+                    if relative_path.lower().endswith((".js", ".mjs")):
+                        try:
+                            text = content.decode("utf-8", "ignore")
+                            text = _rewrite_js_asset_urls(text, asset_map, relative_path)
+                            content = text.encode("utf-8")
+                        except Exception:
+                            pass
+                    storage.write_bytes(str(project.id), relative_path, content)
                 except Exception as exc:
                     job.errors = (job.errors or []) + [f"Asset failed {original_url}: {exc}"]
 
-                # Update progress during asset save
                 if total_assets > 0:
-                    job.progress = 70 + int((idx + 1) / total_assets * 15)
+                    job.progress = 65 + int((idx + 1) / total_assets * 20)
                     await session.commit()
 
             self.update_state(state=states.STARTED, meta={"status": "exporting project"})
-            job.progress = 88
+            job.progress = 90
             await session.commit()
 
             export_service = ExportService(
@@ -136,7 +190,6 @@ async def _run_crawl(self, job_id: str):
             )
             export_path = export_service.export_html()
 
-            # Update project stats
             project.status = "ready"
             project.storage_path = export_path
             project.stats = {
@@ -147,6 +200,9 @@ async def _run_crawl(self, job_id: str):
             }
             job.status = "completed"
             job.progress = 100
+            job.logs = ((job.logs or []) + [
+                f"Export complete: {job.crawled_pages} pages, {job.downloaded_assets} assets"
+            ])[-200:]
             await session.commit()
 
             return {
@@ -157,10 +213,17 @@ async def _run_crawl(self, job_id: str):
                 "path": export_path,
             }
 
+        except URLValidationError as exc:
+            job.status = "failed"
+            job.errors = (job.errors or []) + [str(exc)]
+            project.status = "failed"
+            await session.commit()
+            self.update_state(state=states.FAILURE, meta={"exc": str(exc)})
+            return {"status": "failed", "error": str(exc)}
         except Exception as exc:
             job.status = "failed"
             job.errors = (job.errors or []) + [str(exc)]
             project.status = "failed"
             await session.commit()
             self.update_state(state=states.FAILURE, meta={"exc": str(exc)})
-            raise self.retry(exc=exc, countdown=10)
+            return {"status": "failed", "error": str(exc)}
