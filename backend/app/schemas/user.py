@@ -28,6 +28,11 @@ class UserMeUpdate(BaseModel):
 class UserRead(UserBase):
     model_config = ConfigDict(from_attributes=True)
 
+    # The seeded local admin uses a .local address, which email-validator
+    # rejects as a special-use domain; validating here would 500 every
+    # /users/me response. Input validation still happens in UserCreate.
+    email: str
+
     id: UUID
     is_active: bool
     is_superuser: bool
