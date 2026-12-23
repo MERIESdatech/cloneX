@@ -91,22 +91,40 @@ async def _run_crawl(self, job_id: str):
         wait_until = options.get("wait_until") or "networkidle"
 
         crawler_ref: dict = {}
-        last_commit = {"at": 0.0}
+        progress_lock = asyncio.Lock()
+        last_commit = {"at": 0.0, "logs": []}
 
         async def on_progress(done: int, total: int, url: str, status: int):
             # Live progress in the UI while pages are still being rendered.
-            crawler = crawler_ref.get("crawler")
-            crawled = 0
-            if crawler is not None:
-                crawled = sum(1 for r in crawler.results.values() if r.status == 200)
-            job.crawled_pages = crawled
-            job.total_pages = max(total, done)
-            job.progress = min(45, int(done / max(1, total) * 45))
-            job.logs = ((job.logs or []) + [f"[{done}] {url} -> {status}"])[-200:]
-            now = time.monotonic()
-            if now - last_commit["at"] >= 1.0:
+            # Uses its OWN session under a lock: sharing the main session
+            # across concurrent crawler workers corrupts the asyncpg
+            # connection ("another operation is in progress") and kills
+            # the crawl. Progress failures must never break the crawl.
+            async with progress_lock:
+                last_commit["logs"] = (last_commit["logs"] + [f"[{done}] {url} -> {status}"])[-200:]
+                now = time.monotonic()
+                if now - last_commit["at"] < 1.0:
+                    return
                 last_commit["at"] = now
-                await session.commit()
+                crawler = crawler_ref.get("crawler")
+                crawled = 0
+                if crawler is not None:
+                    crawled = sum(1 for r in crawler.results.values() if r.status == 200)
+                try:
+                    async with AsyncSessionLocal() as progress_session:
+                        res = await progress_session.execute(
+                            select(CrawlJob).where(CrawlJob.id == job.id)
+                        )
+                        fresh = res.scalars().first()
+                        if fresh is None or fresh.status == "cancelled":
+                            return
+                        fresh.crawled_pages = crawled
+                        fresh.total_pages = max(total, done)
+                        fresh.progress = min(45, int(done / max(1, total) * 45))
+                        fresh.logs = list(last_commit["logs"])
+                        await progress_session.commit()
+                except Exception:
+                    pass
 
         try:
             crawler = CrawlerService(
@@ -124,6 +142,12 @@ async def _run_crawl(self, job_id: str):
             self.update_state(state=states.STARTED, meta={"status": "crawling pages"})
             pages = await crawler.crawl()
 
+            # Pull progress writes made by the callback's own sessions.
+            try:
+                await session.refresh(job)
+            except Exception:
+                pass
+            job.logs = list(last_commit["logs"])
             job.total_pages = len(pages)
             job.crawled_pages = sum(1 for r in pages.values() if r.status == 200)
             page_errors = [
